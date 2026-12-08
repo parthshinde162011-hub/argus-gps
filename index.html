@@ -194,7 +194,7 @@
       padding: 10px;
       border: 1px solid #34434bdd;
       border-radius: 13px;
-      background: #0d151beF;
+      background: #0d151bef;
       box-shadow: 0 8px 30px #0006;
       backdrop-filter: blur(12px);
     }
@@ -505,7 +505,8 @@
     let animationFrame = 0;
     let routeGeneration = 0;
     let routeRequestId = 0;
-    let toastTimer;
+    let currentIncident = null;
+    let currentHospital = null;
     let currentShareUrl = "https://www.google.com/maps";
 
     const $ = (id) => document.getElementById(id);
@@ -594,6 +595,7 @@
       routeLine = null;
       ambulanceMarker = null;
       routeData = null;
+      currentHospital = null;
       $("navBtn").disabled = true;
     }
 
@@ -607,27 +609,6 @@
         name: "ARGUS Demo Response Point"
       };
     }
-
-    function setHospital(point, generation, isFallback) {
-      if (generation !== routeGeneration) return;
-
-      if (hospitalMarker) hospitalMarker.remove();
-      hospitalMarker = L.marker([point.lat, point.lng], { icon: icons.hospital })
-        .addTo(map)
-        .bindPopup(
-          "<b>" + escapeHTML(point.name) + "</b><br>" +
-          formatCoordinates(point.lat, point.lng) +
-          (isFallback ? "<br>Approximate 4 km demo offset" : "")
-        );
-
-      $("hospitalName").textContent = point.name +
-        (isFallback ? " · approximate 4 km fallback" : "");
-
-      const from = currentIncident;
-      if (from) requestRoadRoute(from, point, generation);
-    }
-
-    let currentIncident = null;
 
     async function fetchJSON(url, timeoutMs) {
       const controller = new AbortController();
@@ -675,14 +656,38 @@
       return places[0] || null;
     }
 
-    async function requestRoadRoute(from, to, generation) {
+    function setHospital(point, generation, isFallback) {
+      if (generation !== routeGeneration) return;
+
+      currentHospital = point;
+
+      if (hospitalMarker) hospitalMarker.remove();
+      hospitalMarker = L.marker([point.lat, point.lng], { icon: icons.hospital })
+        .addTo(map)
+        .bindPopup(
+          "<b>" + escapeHTML(point.name) + "</b><br>" +
+          formatCoordinates(point.lat, point.lng) +
+          (isFallback ? "<br>Approximate 4 km demo offset" : "")
+        );
+
+      $("hospitalName").textContent = point.name +
+        (isFallback ? " · approximate 4 km fallback" : "");
+
+      if (currentIncident) {
+        requestRoadRoute(currentIncident, point, generation);
+      }
+    }
+
+    async function requestRoadRoute(accident, hospital, generation) {
       const requestId = ++routeRequestId;
+
+      // OSRM order is deliberately hospital/base first, accident second.
       const url =
         "https://router.project-osrm.org/route/v1/driving/" +
-        `${from.lng},${from.lat};${to.lng},${to.lat}` +
+        `${hospital.lng},${hospital.lat};${accident.lng},${accident.lat}` +
         "?overview=full&geometries=geojson";
 
-      $("routeStatus").textContent = "Fetching road route…";
+      $("routeStatus").textContent = "Fetching hospital-to-accident road route…";
 
       try {
         const data = await fetchJSON(url, 7000);
@@ -702,6 +707,7 @@
           lineJoin: "round"
         }).addTo(map);
 
+        // OSRM geometry starts at the hospital and ends at the accident.
         routeData = {
           points: coordinates,
           duration: Number(road.duration) || 0,
@@ -773,17 +779,32 @@
       map.setView(incidentPoint, Math.max(map.getZoom(), 12), { animate: false });
 
       const fallback = makeFallbackHospital(lat, lng);
-      const directDistance = map.distance(incidentPoint, [fallback.lat, fallback.lng]);
+      const directDistance = map.distance([fallback.lat, fallback.lng], incidentPoint);
       const estimatedDistance = directDistance * 1.25;
       const estimatedEta = Math.max(1, Math.round((estimatedDistance / 1000 / 35) * 60));
 
-      setHospital(fallback, generation, true);
+      // Draw a quick hospital-to-incident fallback line while OSRM loads.
+      currentHospital = fallback;
+      hospitalMarker = L.marker([fallback.lat, fallback.lng], { icon: icons.hospital })
+        .addTo(map)
+        .bindPopup(
+          "<b>" + escapeHTML(fallback.name) + "</b><br>" +
+          formatCoordinates(fallback.lat, fallback.lng) +
+          "<br>Approximate 4 km demo offset"
+        );
 
+      routeLine = L.polyline(
+        [[fallback.lat, fallback.lng], [lat, lng]],
+        { color: "#ff3b42", weight: 7, opacity: .96, dashArray: "10 8" }
+      ).addTo(map);
+
+      $("hospitalName").textContent = fallback.name + " · approximate 4 km fallback";
       $("distance").textContent = (estimatedDistance / 1000).toFixed(1) + " km approx.";
       $("eta").textContent = estimatedEta + " min approx.";
       $("routeStatus").textContent = "Instant fallback ready · searching for nearest hospital";
 
       lookupHospital(lat, lng, generation);
+      requestRoadRoute(currentIncident, fallback, generation);
     }
 
     function pointAlongRoute(points, progress) {
@@ -820,6 +841,7 @@
       if (animationFrame) cancelAnimationFrame(animationFrame);
       if (ambulanceMarker) ambulanceMarker.remove();
 
+      // OSRM route points begin at the hospital/base and finish at the accident.
       ambulanceMarker = L.marker(routeData.points[0], {
         icon: icons.ambulance,
         zIndexOffset: 1000
@@ -840,7 +862,7 @@
           animationFrame = requestAnimationFrame(animate);
         } else {
           animationFrame = 0;
-          $("routeStatus").textContent = "Demo route complete · no live dispatch";
+          $("routeStatus").textContent = "Ambulance Arrived at Accident";
         }
       }
 
@@ -863,7 +885,9 @@
 
     $("coords").addEventListener("input", () => {
       const coordinates = parseCoordinates($("coords").value);
-      if (coordinates) setIncident(coordinates.lat, coordinates.lng, "Pasted GPS location");
+      if (coordinates) {
+        setIncident(coordinates.lat, coordinates.lng, "Pasted GPS location");
+      }
     });
 
     $("coords").addEventListener("paste", (event) => {
