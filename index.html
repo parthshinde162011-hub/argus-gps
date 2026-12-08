@@ -7,20 +7,16 @@
   <meta name="theme-color" content="#090e12">
   <meta name="description" content="ARGUS NH-48 Smart Highway Accident System demo route finder">
   <title>ARGUS NH-48 | Smart Highway Accident System</title>
-
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="preconnect" href="https://tile.openstreetmap.org">
   <link rel="stylesheet"
         href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
         crossorigin="">
-
   <style>
     :root {
       color-scheme: dark;
       --bg: #090e12;
-      --panel: #11191e;
-      --panel-soft: #172127;
       --line: #28363d;
       --text: #eef3f4;
       --muted: #91a1a8;
@@ -29,9 +25,7 @@
       --green: #55d6a0;
       --amber: #f4bd58;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
@@ -39,512 +33,163 @@
       color: var(--text);
       font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
-
     button, input { font: inherit; }
     button { cursor: pointer; }
     button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
     [hidden], .hidden { display: none !important; }
-
-    .login-screen {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 22px;
-    }
-
+    .login-screen { min-height: 100vh; display: grid; place-items: center; padding: 22px; }
     .login-card {
-      width: min(420px, 100%);
-      padding: 34px;
-      background: #11191eef;
-      border: 1px solid #2b3a42;
-      border-radius: 18px;
-      box-shadow: 0 28px 90px #0008;
+      width: min(420px, 100%); padding: 34px; background: #11191eef;
+      border: 1px solid #2b3a42; border-radius: 18px; box-shadow: 0 28px 90px #0008;
       animation: rise .4s ease both;
     }
-
-    .login-brand, .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-
+    .login-brand, .brand { display: flex; align-items: center; gap: 11px; }
     .login-brand { margin-bottom: 28px; }
-
     .logo {
-      width: 43px;
-      height: 43px;
-      display: grid;
-      place-items: center;
-      flex: 0 0 auto;
-      border-radius: 12px;
-      background: linear-gradient(145deg, #ff625a, #bd2029);
-      box-shadow: 0 8px 26px #ff393929;
-      color: white;
-      font-size: 21px;
+      width: 43px; height: 43px; display: grid; place-items: center; flex: 0 0 auto;
+      border-radius: 12px; background: linear-gradient(145deg, #ff625a, #bd2029);
+      box-shadow: 0 8px 26px #ff393929; color: white; font-size: 21px;
     }
-
     .login-brand strong { letter-spacing: .12em; }
     .login-brand small, .brand p {
-      display: block;
-      color: var(--muted);
-      font-size: 10px;
-      letter-spacing: .12em;
+      display: block; color: var(--muted); font-size: 10px; letter-spacing: .12em;
       text-transform: uppercase;
     }
-
-    .login-card h1 {
-      margin: 0 0 7px;
-      font-size: 26px;
-      line-height: 1.2;
-      letter-spacing: -.04em;
-    }
-
-    .login-card > p {
-      margin: 0 0 22px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .field-label {
-      display: block;
-      margin: 10px 0 6px;
-      color: #c1cdcf;
-      font-size: 11px;
-      font-weight: 750;
-    }
-
+    .login-card h1 { margin: 0 0 7px; font-size: 26px; line-height: 1.2; letter-spacing: -.04em; }
+    .login-card > p { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
+    .field-label { display: block; margin: 10px 0 6px; color: #c1cdcf; font-size: 11px; font-weight: 750; }
     .login-input, .coord-input {
-      width: 100%;
-      min-width: 0;
-      border: 1px solid #33434b;
-      border-radius: 9px;
-      background: #0a1115;
-      color: var(--text);
-      padding: 11px 12px;
+      width: 100%; min-width: 0; border: 1px solid #33434b; border-radius: 9px;
+      background: #0a1115; color: var(--text); padding: 11px 12px;
     }
-
     .login-input { letter-spacing: .1em; }
     .login-input::placeholder, .coord-input::placeholder { color: #66777e; letter-spacing: normal; }
-
     .enter-btn, .confirm-btn, .nav-btn {
-      border: 0;
-      border-radius: 9px;
-      background: linear-gradient(100deg, #e83d43, #ff5b53);
-      color: white;
-      font-weight: 850;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      box-shadow: 0 8px 25px #f0444428;
-      transition: filter .15s, transform .15s;
+      border: 0; border-radius: 9px; background: linear-gradient(100deg, #e83d43, #ff5b53);
+      color: white; font-weight: 850; letter-spacing: .06em; text-transform: uppercase;
+      box-shadow: 0 8px 25px #f0444428; transition: filter .15s, transform .15s;
     }
-
-    .enter-btn:hover, .confirm-btn:hover, .nav-btn:hover {
-      filter: brightness(1.1);
-      transform: translateY(-1px);
-    }
-
+    .enter-btn:hover, .confirm-btn:hover, .nav-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
     .enter-btn { width: 100%; padding: 12px; margin-top: 12px; }
-
     .login-error {
-      min-height: 20px;
-      margin: 9px 0 0 !important;
-      color: var(--red);
-      font-size: 12px !important;
-      font-weight: 750;
-      text-align: center;
+      min-height: 20px; margin: 9px 0 0 !important; color: var(--red);
+      font-size: 12px !important; font-weight: 750; text-align: center;
     }
-
-    .demo-password {
-      margin: 11px 0 0 !important;
-      color: var(--muted) !important;
-      font-size: 12px !important;
-      text-align: center;
-    }
-
+    .demo-password { margin: 11px 0 0 !important; color: var(--muted) !important; font-size: 12px !important; text-align: center; }
     .demo-password b { color: var(--amber); letter-spacing: .04em; }
-
-    .app {
-      width: min(1480px, 100%);
-      margin: auto;
-      padding: 16px 22px 24px;
-      animation: rise .4s ease both;
-    }
-
+    .app { width: min(1480px, 100%); margin: auto; padding: 16px 22px 24px; animation: rise .4s ease both; }
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding-bottom: 13px;
-      border-bottom: 1px solid #26333a;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding-bottom: 13px; border-bottom: 1px solid #26333a;
     }
-
     .brand .logo { width: 38px; height: 38px; font-size: 19px; }
     .brand h1 { margin: 0; font-size: 15px; letter-spacing: .1em; }
     .brand p { margin: 2px 0 0; }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
+    .top-actions { display: flex; align-items: center; gap: 9px; }
     .online-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 10px;
-      border: 1px solid #24523f;
-      border-radius: 999px;
-      background: #11251d;
-      color: #bff1d2;
-      font-size: 10px;
-      font-weight: 850;
-      letter-spacing: .06em;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px;
+      border: 1px solid #24523f; border-radius: 999px; background: #11251d;
+      color: #bff1d2; font-size: 10px; font-weight: 850; letter-spacing: .06em; white-space: nowrap;
     }
-
-    .online-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 0 4px #55d6a022;
+    .online-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px #55d6a022; }
+    .share-btn, .change-btn {
+      border: 1px solid #276545; border-radius: 8px; padding: 8px 10px;
+      background: #123222; color: #c5f3d9; font-size: 10px; font-weight: 800; white-space: nowrap;
     }
-
-    .share-btn {
-      border: 1px solid #276545;
-      border-radius: 8px;
-      padding: 8px 10px;
-      background: #123222;
-      color: #c5f3d9;
-      font-size: 10px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .share-btn:hover { background: #19452f; }
-
+    .share-btn:hover, .change-btn:hover { background: #19452f; }
+    .change-btn { border-color: #5e4d27; background: #302719; color: #f8d990; }
+    .change-btn:hover { background: #49391e; }
     .clock { color: #aab8bc; font-size: 11px; white-space: nowrap; }
-
     .accident-banner {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      margin: 12px 0;
-      padding: 9px 12px;
-      border: 1px solid #703239;
-      border-radius: 9px;
-      background: #291719;
-      color: #ffb1ad;
-      font-size: 10px;
-      font-weight: 850;
-      letter-spacing: .07em;
-      text-transform: uppercase;
+      display: flex; align-items: center; gap: 9px; margin: 12px 0; padding: 9px 12px;
+      border: 1px solid #703239; border-radius: 9px; background: #291719; color: #ffb1ad;
+      font-size: 10px; font-weight: 850; letter-spacing: .07em; text-transform: uppercase;
     }
-
-    .banner-pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--red);
-      box-shadow: 0 0 0 5px #ff4d4d21;
-      animation: pulse 1.4s infinite;
-    }
-
+    .banner-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 5px #ff4d4d21; animation: pulse 1.4s infinite; }
     .banner-location {
-      margin-left: auto;
-      max-width: 53%;
-      overflow: hidden;
-      color: #ecc7c5;
-      font-weight: 600;
-      letter-spacing: 0;
-      text-overflow: ellipsis;
-      text-transform: none;
-      white-space: nowrap;
+      margin-left: auto; max-width: 53%; overflow: hidden; color: #ecc7c5;
+      font-weight: 600; letter-spacing: 0; text-overflow: ellipsis; text-transform: none; white-space: nowrap;
     }
-
-    .heading {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 17px 0 13px;
-    }
-
+    .heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 17px 0 13px; }
     .heading h2 { margin: 0; font-size: clamp(20px, 3vw, 26px); letter-spacing: -.035em; }
     .heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
-    .step-badge {
-      padding: 5px 9px;
-      border: 1px solid #37464d;
-      border-radius: 999px;
-      color: #acb9bd;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: .08em;
-      white-space: nowrap;
-    }
+    .step-badge { padding: 5px 9px; border: 1px solid #37464d; border-radius: 999px; color: #acb9bd; font-size: 9px; font-weight: 800; letter-spacing: .08em; white-space: nowrap; }
     .step-badge b { color: var(--red); }
-
-    .access-message {
-      margin: 0 0 10px;
-      color: var(--green);
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(290px, 355px) minmax(0, 1fr);
-      gap: 13px;
-      align-items: stretch;
-    }
-
+    .access-message { margin: 0 0 10px; color: var(--green); font-size: 12px; font-weight: 800; }
+    .workspace { display: grid; grid-template-columns: minmax(290px, 355px) minmax(0, 1fr); gap: 13px; align-items: stretch; }
     .controls { display: flex; flex-direction: column; gap: 12px; }
-
-    .card, .map-card {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: linear-gradient(150deg, #141e23, #10171b);
-    }
-
+    .card, .map-card { border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(150deg, #141e23, #10171b); }
     .card { padding: 15px; }
-    .card h3 {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      margin: 0 0 12px;
-      font-size: 13px;
-    }
-
-    .title-icon {
-      width: 25px;
-      height: 25px;
-      display: grid;
-      place-items: center;
-      border-radius: 7px;
-      background: #341b1c;
-      color: var(--red);
-    }
-
-    .demo-label {
-      margin-bottom: 6px;
-      color: var(--muted);
-      font-size: 9px;
-      font-weight: 850;
-      letter-spacing: .11em;
-      text-transform: uppercase;
-    }
-
+    .card h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 13px; }
+    .title-icon { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 7px; background: #341b1c; color: var(--red); }
+    .demo-label { margin-bottom: 6px; color: var(--muted); font-size: 9px; font-weight: 850; letter-spacing: .11em; text-transform: uppercase; }
     .hint { margin: 5px 0; color: #82939a; font-size: 10px; }
-
     .coord-row { display: flex; gap: 7px; }
     .coord-input { font-size: 12px; padding: 10px 11px; }
-    .coord-input:focus, .login-input:focus {
-      border-color: #4988a8;
-      outline: none;
-      box-shadow: 0 0 0 3px #48a9ff17;
-    }
-
+    .coord-input:focus, .login-input:focus { border-color: #4988a8; outline: none; box-shadow: 0 0 0 3px #48a9ff17; }
     .small-btn, .gps-btn, .demo-btn, .back-btn {
-      border: 1px solid #34434a;
-      border-radius: 8px;
-      background: #19242a;
-      color: #dce5e7;
-      font-size: 11px;
-      font-weight: 750;
-      transition: background .15s, border .15s;
+      border: 1px solid #34434a; border-radius: 8px; background: #19242a;
+      color: #dce5e7; font-size: 11px; font-weight: 750; transition: background .15s, border .15s;
     }
-
     .small-btn { padding: 0 11px; }
-    .small-btn:hover, .gps-btn:hover, .demo-btn:hover, .back-btn:hover {
-      border-color: #52666e;
-      background: #213139;
-    }
-
+    .small-btn:hover, .gps-btn:hover, .demo-btn:hover, .back-btn:hover { border-color: #52666e; background: #213139; }
     .gps-btn { width: 100%; margin-top: 8px; padding: 9px; }
-
     .divider { height: 1px; margin: 13px 0; background: var(--line); }
     .demo-grid { display: grid; gap: 6px; }
-
-    .demo-btn {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      text-align: left;
-    }
+    .demo-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; text-align: left; }
     .demo-btn small { color: #81939a; font-size: 9px; }
-
-    .selected-coord {
-      margin-top: 11px;
-      padding: 9px 10px;
-      border: 1px solid #2c3940;
-      border-radius: 8px;
-      background: #0c1418;
-      color: #9eb0b6;
-      font-size: 10px;
-    }
-
-    .selected-coord b {
-      display: block;
-      margin-top: 2px;
-      color: #f0f4f4;
-      font-size: 12px;
-      overflow-wrap: anywhere;
-    }
-
+    .selected-coord { margin-top: 11px; padding: 9px 10px; border: 1px solid #2c3940; border-radius: 8px; background: #0c1418; color: #9eb0b6; font-size: 10px; }
+    .selected-coord b { display: block; margin-top: 2px; color: #f0f4f4; font-size: 12px; overflow-wrap: anywhere; }
     .confirm-btn { width: 100%; margin-top: 11px; padding: 12px; }
     .confirm-btn:disabled, .nav-btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
-
     .map-card { position: relative; min-height: 500px; overflow: hidden; background: #11191e; }
     #map { width: 100%; height: 100%; min-height: 500px; background: #172127; }
-
     .map-overlay {
-      position: absolute;
-      z-index: 500;
-      top: 11px;
-      left: 11px;
-      right: 11px;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      pointer-events: none;
+      position: absolute; z-index: 500; top: 11px; left: 11px; right: 11px;
+      display: flex; justify-content: space-between; gap: 8px; pointer-events: none;
     }
-
-    .map-chip {
-      padding: 6px 9px;
-      border: 1px solid #37464d;
-      border-radius: 7px;
-      background: #10181de8;
-      color: #e5ebec;
-      font-size: 9px;
-      font-weight: 850;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      backdrop-filter: blur(8px);
-    }
-
+    .map-chip { padding: 6px 9px; border: 1px solid #37464d; border-radius: 7px; background: #10181de8; color: #e5ebec; font-size: 9px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; backdrop-filter: blur(8px); }
     .map-chip span { color: var(--green); }
-
-    .legend {
-      position: absolute;
-      z-index: 500;
-      bottom: 12px;
-      left: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 11px;
-      padding: 7px 9px;
-      border: 1px solid #37464d;
-      border-radius: 7px;
-      background: #10181de8;
-      color: #d5dfe1;
-      font-size: 9px;
-      backdrop-filter: blur(8px);
-    }
-
+    .legend { position: absolute; z-index: 500; bottom: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 11px; padding: 7px 9px; border: 1px solid #37464d; border-radius: 7px; background: #10181de8; color: #d5dfe1; font-size: 9px; backdrop-filter: blur(8px); }
     .legend-item { display: flex; align-items: center; gap: 5px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; }
     .dot.red { background: var(--red); }
     .dot.blue { background: var(--blue); }
     .line-swatch { width: 15px; height: 3px; border-radius: 2px; background: var(--red); }
-
-    .route-stat {
-      padding: 10px;
-      border: 1px solid #2a3940;
-      border-radius: 9px;
-      background: #0c1418;
-    }
-
-    .route-stat small {
-      display: block;
-      color: var(--muted);
-      font-size: 9px;
-      font-weight: 750;
-      letter-spacing: .09em;
-      text-transform: uppercase;
-    }
-
+    .route-stat { padding: 10px; border: 1px solid #2a3940; border-radius: 9px; background: #0c1418; }
+    .route-stat small { display: block; color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
     .route-stat strong { display: block; margin-top: 3px; font-size: 18px; font-variant-numeric: tabular-nums; }
     .route-stat .blue { color: var(--blue); }
     .route-stat .amber { color: var(--amber); }
     .hospital-stat { margin-top: 9px; }
     .hospital-stat strong { font-size: 13px; overflow-wrap: anywhere; }
-
     .route-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }
     .route-meta { display: flex; align-items: center; gap: 8px; margin-top: 9px; color: #aab8bc; font-size: 10px; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
-
     .nav-btn { width: 100%; margin-top: 12px; padding: 14px; font-size: 13px; }
     .route-note { margin: 8px 0 0; color: var(--muted); font-size: 10px; }
     .back-btn { width: 100%; margin-top: 8px; padding: 8px; background: transparent; }
-
-    .footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 12px;
-      color: #63757c;
-      font-size: 9px;
-    }
-
+    .footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; color: #63757c; font-size: 9px; }
     .toast {
-      position: fixed;
-      z-index: 1600;
-      bottom: 20px;
-      left: 50%;
-      max-width: calc(100vw - 30px);
-      padding: 10px 14px;
-      transform: translate(-50%, 18px);
-      border: 1px solid #45565e;
-      border-radius: 9px;
-      background: #172127;
-      color: #eff4f5;
-      box-shadow: 0 8px 30px #0008;
-      font-size: 11px;
-      opacity: 0;
-      pointer-events: none;
-      transition: .2s;
+      position: fixed; z-index: 1600; bottom: 20px; left: 50%; max-width: calc(100vw - 30px);
+      padding: 10px 14px; transform: translate(-50%, 18px); border: 1px solid #45565e;
+      border-radius: 9px; background: #172127; color: #eff4f5; box-shadow: 0 8px 30px #0008;
+      font-size: 11px; opacity: 0; pointer-events: none; transition: .2s;
     }
-
     .toast.show { transform: translate(-50%, 0); opacity: 1; }
     .toast.error { border-color: #a34444; }
-
-    .custom-pin {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      transform: rotate(-45deg);
-      border: 2px solid white;
-      border-radius: 50% 50% 50% 0;
-      box-shadow: 0 3px 12px #0009;
-    }
+    .custom-pin { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; transform: rotate(-45deg); border: 2px solid white; border-radius: 50% 50% 50% 0; box-shadow: 0 3px 12px #0009; }
     .custom-pin span { transform: rotate(45deg); font-size: 15px; font-weight: 900; }
     .custom-pin.accident { background: var(--red); }
     .custom-pin.help { background: #1688e5; }
-    .custom-pin.ambulance {
-      width: 39px;
-      height: 39px;
-      background: #18a874;
-      animation: beacon 1.1s infinite;
-    }
-
+    .custom-pin.ambulance { width: 39px; height: 39px; background: #18a874; animation: beacon 1.1s infinite; }
     .leaflet-container { font-family: inherit; }
     .leaflet-control-attribution { font-size: 9px !important; }
     .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #172127; color: #eef3f4; }
     .leaflet-popup-content { font-size: 11px; }
-
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: none; }
-    }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @keyframes pulse { 50% { box-shadow: 0 0 0 8px #ff4d4d08; } }
     @keyframes beacon { 50% { box-shadow: 0 0 0 9px #18a87425, 0 3px 12px #0009; } }
-
     @media (max-width: 850px) {
       .app { padding: 14px; }
       .workspace { grid-template-columns: 1fr; }
@@ -553,7 +198,6 @@
       .controls { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
       .route-card { grid-column: span 2; }
     }
-
     @media (max-width: 540px) {
       .app { padding: 11px; }
       .topbar { align-items: flex-start; }
@@ -561,8 +205,7 @@
       .brand h1 { font-size: 12px; }
       .brand p { font-size: 8px; }
       .top-actions { flex-direction: column; align-items: flex-end; gap: 6px; }
-      .online-pill { padding: 6px 8px; font-size: 9px; }
-      .share-btn { padding: 6px 8px; font-size: 9px; }
+      .online-pill, .share-btn, .change-btn { padding: 6px 8px; font-size: 9px; }
       .clock { display: none; }
       .accident-banner { gap: 6px; padding: 8px; font-size: 8px; }
       .banner-location { max-width: 42%; }
@@ -583,17 +226,12 @@
     <form class="login-card" id="loginForm">
       <div class="login-brand">
         <div class="logo" aria-hidden="true">✚</div>
-        <div>
-          <strong>ARGUS NH-48</strong>
-          <small>Smart Highway Accident System</small>
-        </div>
+        <div><strong>ARGUS NH-48</strong><small>Smart Highway Accident System</small></div>
       </div>
       <h1>Control room access</h1>
       <p>Emergency response dashboard mein aage badhne ke liye password enter karein.</p>
       <label class="field-label" for="passwordInput">Access password</label>
-      <input class="login-input" id="passwordInput" type="password"
-             placeholder="Enter system password"
-             autocomplete="current-password" required>
+      <input class="login-input" id="passwordInput" type="password" placeholder="Enter system password" autocomplete="current-password" required>
       <button class="enter-btn" type="submit">ENTER SYSTEM →</button>
       <p class="login-error" id="errorMsg" role="alert" aria-live="assertive"></p>
       <p class="demo-password">Demo Password: <b>ARGUS2026</b></p>
@@ -604,28 +242,23 @@
     <header class="topbar">
       <div class="brand">
         <div class="logo" aria-hidden="true">✚</div>
-        <div>
-          <h1>ARGUS <span style="color:var(--red)">/</span> NH-48</h1>
-          <p>Smart Highway Accident System</p>
-        </div>
+        <div><h1>ARGUS <span style="color:var(--red)">/</span> NH-48</h1><p>Smart Highway Accident System</p></div>
       </div>
       <div class="top-actions">
         <span class="online-pill"><i class="online-dot"></i> Boards ONLINE 6/6</span>
+        <button class="change-btn" id="changeLocationBtn" type="button">✏️ Change Accident Location</button>
         <button class="share-btn" id="shareBtn" type="button">◉ &nbsp; WhatsApp Share</button>
         <span class="clock" id="clock">--:-- IST</span>
       </div>
     </header>
 
     <div class="accident-banner">
-      <i class="banner-pulse"></i>
-      <span>Accident response</span>
-      <span>·</span>
+      <i class="banner-pulse"></i><span>Accident response</span><span>·</span>
       <span id="bannerStatus">LOCATION REQUIRED</span>
       <span class="banner-location" id="bannerLocation">Select incident point on map</span>
     </div>
 
     <p class="access-message" id="accessMessage" role="status" aria-live="polite"></p>
-
     <section class="heading">
       <div>
         <h2 id="screenTitle">Select Your Location First</h2>
@@ -638,74 +271,37 @@
       <aside class="controls">
         <section class="card" id="locationCard">
           <h3><span class="title-icon">⌖</span>Choose accident location</h3>
-
           <div class="demo-label">A · Select on map</div>
           <p class="hint">Map par click karke red accident pin set karein.</p>
-
           <label class="field-label" for="coords">B · Type / paste coordinates</label>
           <div class="coord-row">
-            <input id="coords" class="coord-input" type="text" inputmode="decimal"
-                   placeholder="18.6298, 73.8135" autocomplete="off">
+            <input id="coords" class="coord-input" type="text" inputmode="decimal" placeholder="18.6298, 73.8135" autocomplete="off">
             <button id="pasteBtn" class="small-btn" type="button">Paste</button>
           </div>
-          <p class="hint">Latitude, longitude — jaise 18.6298, 73.8135. Paste karte hi pin set hoga.</p>
-
+          <p class="hint">Latitude, longitude — jaise 18.6298, 73.8135. Pin valid coordinates par turant set hoga.</p>
           <button class="gps-btn" id="gpsBtn" type="button">◎ &nbsp; Use My GPS Location</button>
-
           <div class="divider"></div>
           <div class="demo-label">Quick demo locations</div>
           <div class="demo-grid">
-            <button class="demo-btn" data-name="NH-48 Gurgaon" data-lat="28.4595" data-lng="77.0266" type="button">
-              <span>📍 NH-48 Gurgaon</span><small>Delhi NCR</small>
-            </button>
-            <button class="demo-btn" data-name="NH-48 Jaipur" data-lat="26.9124" data-lng="75.7873" type="button">
-              <span>📍 NH-48 Jaipur</span><small>Rajasthan</small>
-            </button>
-            <button class="demo-btn" data-name="Narayangaon" data-lat="19.1167" data-lng="73.9833" type="button">
-              <span>📍 Narayangaon</span><small>Maharashtra</small>
-            </button>
+            <button class="demo-btn" data-name="NH-48 Gurgaon" data-lat="28.4595" data-lng="77.0266" type="button"><span>📍 NH-48 Gurgaon</span><small>Delhi NCR</small></button>
+            <button class="demo-btn" data-name="NH-48 Jaipur" data-lat="26.9124" data-lng="75.7873" type="button"><span>📍 NH-48 Jaipur</span><small>Rajasthan</small></button>
+            <button class="demo-btn" data-name="Narayangaon" data-lat="19.1167" data-lng="73.9833" type="button"><span>📍 Narayangaon</span><small>Maharashtra</small></button>
           </div>
-
-          <div class="selected-coord">
-            Selected coordinates
-            <b id="coordDisplay">No location selected yet</b>
-          </div>
-          <button class="confirm-btn" id="confirmBtn" type="button" disabled>
-            CONFIRM ACCIDENT LOCATION
-          </button>
+          <div class="selected-coord">Selected coordinates<b id="coordDisplay">No location selected yet</b></div>
+          <button class="confirm-btn" id="confirmBtn" type="button" disabled>CONFIRM ACCIDENT LOCATION</button>
         </section>
 
         <section class="card route-card hidden" id="routeCard">
           <h3><span class="title-icon">!</span>Emergency route details</h3>
-
-          <div class="route-stat">
-            <small>Nearest hospital / response unit</small>
-            <strong id="hospitalName">Finding nearest help…</strong>
-          </div>
-
+          <div class="route-stat"><small>Nearest hospital / response unit</small><strong id="hospitalName">Nearby response estimate</strong></div>
           <div class="route-panel">
-            <div class="route-stat">
-              <small>Distance</small>
-              <strong class="blue" id="distance">— km</strong>
-            </div>
-            <div class="route-stat">
-              <small>ETA</small>
-              <strong class="amber" id="eta">— min</strong>
-            </div>
+            <div class="route-stat"><small>Distance</small><strong class="blue" id="distance">— km</strong></div>
+            <div class="route-stat"><small>ETA</small><strong class="amber" id="eta">— min</strong></div>
           </div>
-
-          <div class="route-stat hospital-stat">
-            <small>Hospital / unit location</small>
-            <strong id="hospitalCoord">Select an accident location first</strong>
-          </div>
-
-          <div class="route-meta">
-            <i class="status-dot"></i>
-            <span id="routeStatus">Preparing dispatch…</span>
-          </div>
-
+          <div class="route-stat hospital-stat"><small>Hospital / unit location</small><strong id="hospitalCoord">Confirm a location to estimate a route.</strong></div>
+          <div class="route-meta"><i class="status-dot"></i><span id="routeStatus">Ready</span></div>
           <button class="nav-btn" id="navBtn" type="button" disabled>▶ &nbsp; START NAVIGATION</button>
-          <p class="route-note" id="routeNote">Ambulance movement aur ETA yahan dikhai jayegi.</p>
+          <p class="route-note" id="routeNote">Approximate route is shown immediately; live road routing may update it.</p>
           <button class="back-btn" id="backBtn" type="button">← Change accident location</button>
         </section>
       </aside>
@@ -746,6 +342,7 @@
     let routeData = null;
     let animationFrame = 0;
     let toastTimer;
+    let routeRequestId = 0;
 
     const $ = (id) => document.getElementById(id);
 
@@ -753,36 +350,28 @@
       accident: L.divIcon({
         className: "",
         html: '<div class="custom-pin accident"><span>!</span></div>',
-        iconSize: [36, 42],
-        iconAnchor: [18, 40],
-        popupAnchor: [0, -38]
+        iconSize: [36, 42], iconAnchor: [18, 40], popupAnchor: [0, -38]
       }),
       hospital: L.divIcon({
         className: "",
         html: '<div class="custom-pin help"><span>✚</span></div>',
-        iconSize: [36, 42],
-        iconAnchor: [18, 40],
-        popupAnchor: [0, -38]
+        iconSize: [36, 42], iconAnchor: [18, 40], popupAnchor: [0, -38]
       }),
       ambulance: L.divIcon({
         className: "",
         html: '<div class="custom-pin ambulance"><span>🚑</span></div>',
-        iconSize: [41, 44],
-        iconAnchor: [20, 40]
+        iconSize: [41, 44], iconAnchor: [20, 40]
       })
     };
 
     function initMap() {
       if (map) return;
-
       map = L.map("map", { zoomControl: false }).setView([27.2, 75.8], 6);
       L.control.zoom({ position: "bottomright" }).addTo(map);
-
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       }).addTo(map);
-
       map.on("click", (event) => {
         setIncident(event.latlng.lat, event.latlng.lng, "Map selected location");
       });
@@ -798,11 +387,7 @@
 
     function escapeHTML(value) {
       return String(value || "").replace(/[&<>"']/g, (char) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[char]));
     }
 
@@ -810,45 +395,8 @@
       return Number(lat).toFixed(5) + ", " + Number(lng).toFixed(5);
     }
 
-    function setIncident(lat, lng, name = "Selected incident location") {
-      lat = Number(lat);
-      lng = Number(lng);
-
-      if (!Number.isFinite(lat) || !Number.isFinite(lng) ||
-          lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-        showToast("Valid coordinates daalein: latitude, longitude.", true);
-        return;
-      }
-
-      incident = { lat, lng, name };
-      clearRouteLayers();
-
-      if (incidentMarker) incidentMarker.remove();
-      incidentMarker = L.marker([lat, lng], { icon: icons.accident })
-        .addTo(map)
-        .bindPopup(
-          "<b>🔴 Accident location</b><br>" +
-          escapeHTML(name) + "<br>" +
-          formatCoordinates(lat, lng)
-        );
-
-      map.setView([lat, lng], Math.max(map.getZoom(), 12), { animate: true });
-      $("coords").value = formatCoordinates(lat, lng);
-      $("coordDisplay").textContent = formatCoordinates(lat, lng);
-      $("confirmBtn").disabled = false;
-      $("bannerLocation").textContent = name + " · " + formatCoordinates(lat, lng);
-      $("bannerStatus").textContent = "LOCATION SELECTED";
-      $("mapStatus").textContent = "INCIDENT PIN SET";
-    }
-
-    function parseCoordinates(value) {
-      const parts = value.trim().split(/[\s,]+/).filter(Boolean);
-      if (parts.length !== 2) return null;
-      const coords = parts.map(Number);
-      return coords.every(Number.isFinite) ? coords : null;
-    }
-
     function clearRouteLayers() {
+      routeRequestId++;
       if (animationFrame) cancelAnimationFrame(animationFrame);
       animationFrame = 0;
       if (hospitalMarker) hospitalMarker.remove();
@@ -859,12 +407,64 @@
       ambulanceMarker = null;
       hospital = null;
       routeData = null;
+      $("navBtn").disabled = true;
+      $("routeStatus").textContent = "Ready";
+      $("routeNote").textContent = "Approximate route is shown immediately; live road routing may update it.";
     }
 
-    async function fetchJSON(url) {
-      const response = await fetch(url, { headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("Request failed: " + response.status);
-      return response.json();
+    function setIncident(lat, lng, name = "Selected incident location", options = {}) {
+      lat = Number(lat);
+      lng = Number(lng);
+
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) ||
+          lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        showToast("Valid coordinates daalein: latitude, longitude.", true);
+        return false;
+      }
+
+      incident = { lat, lng, name };
+      clearRouteLayers();
+      $("routeCard").classList.add("hidden");
+      if (incidentMarker) incidentMarker.remove();
+      incidentMarker = L.marker([lat, lng], { icon: icons.accident })
+        .addTo(map)
+        .bindPopup("<b>🔴 Accident location</b><br>" + escapeHTML(name) + "<br>" + formatCoordinates(lat, lng));
+
+      map.setView([lat, lng], Math.max(map.getZoom(), 12), { animate: true });
+      if (options.syncInput !== false) $("coords").value = formatCoordinates(lat, lng);
+      $("coordDisplay").textContent = formatCoordinates(lat, lng);
+      $("confirmBtn").disabled = false;
+      $("bannerLocation").textContent = name + " · " + formatCoordinates(lat, lng);
+      $("bannerStatus").textContent = "LOCATION SELECTED";
+      $("mapStatus").textContent = "INCIDENT PIN SET";
+      $("screenTitle").textContent = "Select or Confirm Accident Location";
+      $("screenSubtitle").textContent = "Location editable anytime — confirm to refresh the route.";
+      $("stepNumber").textContent = "01";
+      return true;
+    }
+
+    function parseCoordinates(value) {
+      const parts = value.trim().split(/[\s,]+/).filter(Boolean);
+      if (parts.length !== 2) return null;
+      const coords = parts.map(Number);
+      if (!coords.every(Number.isFinite)) return null;
+      if (coords[0] < -90 || coords[0] > 90 || coords[1] < -180 || coords[1] > 180) return null;
+      return coords;
+    }
+
+    async function fetchJSON(url, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(url, {
+          headers: { Accept: "application/json" },
+          signal: controller.signal
+        });
+        if (!response.ok) throw new Error("Request failed: " + response.status);
+        return await response.json();
+      } finally {
+        clearTimeout(timeout);
+      }
     }
 
     async function findNearestHospital(lat, lng) {
@@ -874,39 +474,24 @@
         `way[amenity~"hospital|clinic"](around:20000,${lat},${lng});` +
         `relation[amenity~"hospital|clinic"](around:20000,${lat},${lng}););` +
         `out center tags 15;`;
+      const data = await fetchJSON(
+        "https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(query),
+        8000
+      );
+      const places = (data.elements || [])
+        .map((place) => ({
+          lat: place.lat ?? place.center?.lat,
+          lng: place.lon ?? place.center?.lon,
+          name: place.tags?.name ||
+            (place.tags?.amenity === "hospital" ? "Nearby hospital" : "Medical centre")
+        }))
+        .filter((place) => Number.isFinite(place.lat) && Number.isFinite(place.lng));
 
-      try {
-        const data = await fetchJSON(
-          "https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(query)
-        );
-
-        const places = (data.elements || [])
-          .map((place) => ({
-            lat: place.lat ?? place.center?.lat,
-            lng: place.lon ?? place.center?.lon,
-            name: place.tags?.name ||
-              (place.tags?.amenity === "hospital" ? "Nearby hospital" : "Medical centre"),
-            type: place.tags?.amenity || "medical facility"
-          }))
-          .filter((place) => Number.isFinite(place.lat) && Number.isFinite(place.lng));
-
-        places.sort((a, b) =>
-          map.distance([lat, lng], [a.lat, a.lng]) -
-          map.distance([lat, lng], [b.lat, b.lng])
-        );
-
-        if (places.length) return places[0];
-      } catch (error) {
-        console.warn("Hospital lookup unavailable:", error);
-      }
-
-      // Demonstration-only nearby response point when no hospital lookup is available.
-      return {
-        lat: lat + (lat > 25 ? 0.035 : 0.018),
-        lng: lng + (lng > 75 ? -0.035 : 0.025),
-        name: "ARGUS Highway Response Unit (demo)",
-        type: "demo response unit"
-      };
+      places.sort((a, b) =>
+        map.distance([lat, lng], [a.lat, a.lng]) -
+        map.distance([lat, lng], [b.lat, b.lng])
+      );
+      return places[0] || null;
     }
 
     async function fetchRoadRoute(from, to) {
@@ -914,17 +499,180 @@
         `https://router.project-osrm.org/route/v1/driving/` +
         `${from.lng},${from.lat};${to.lng},${to.lat}` +
         "?overview=full&geometries=geojson&steps=false";
-
-      const data = await fetchJSON(url);
-      if (data.code !== "Ok" || !data.routes?.length) {
-        throw new Error("No road route returned");
-      }
+      const data = await fetchJSON(url, 8000);
+      if (data.code !== "Ok" || !data.routes?.length) throw new Error("No road route returned");
       return data.routes[0];
     }
 
-    $("loginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
+    function drawRoute(points, color = "#ff4d4d", weight = 5, dashArray = null) {
+      if (routeLine) routeLine.remove();
+      routeLine = L.polyline(points, {
+        color, weight, opacity: .9, dashArray, lineCap: "round", lineJoin: "round"
+      }).addTo(map);
+      return routeLine;
+    }
 
+    function setRouteStats(distanceMeters, durationSeconds, estimated = false) {
+      const distanceKm = distanceMeters / 1000;
+      const etaMinutes = durationSeconds / 60;
+      $("distance").textContent = distanceKm.toFixed(1) + " km" + (estimated ? " approx." : "");
+      $("eta").textContent = Math.max(1, Math.round(etaMinutes)) + " min" + (estimated ? " approx." : "");
+    }
+
+    function showInstantRoute(from, to) {
+      const directMeters = map.distance([from.lat, from.lng], [to.lat, to.lng]);
+      const estimateMeters = directMeters * 1.3;
+      const estimateSeconds = (estimateMeters / 1000 / 45) * 3600;
+
+      hospital = to;
+      hospitalMarker = L.marker([to.lat, to.lng], { icon: icons.hospital })
+        .addTo(map)
+        .bindPopup("<b>Nearby response estimate</b><br>" + formatCoordinates(to.lat, to.lng));
+      drawRoute([[from.lat, from.lng], [to.lat, to.lng]], "#ff4d4d", 5, "8 7");
+      routeData = {
+        points: [[from.lat, from.lng], [to.lat, to.lng]],
+        duration: estimateSeconds,
+        estimated: true
+      };
+      $("hospitalName").textContent = "Nearby response estimate";
+      $("hospitalCoord").textContent = formatCoordinates(to.lat, to.lng) + " · approximate";
+      setRouteStats(estimateMeters, estimateSeconds, true);
+      $("routeCard").classList.remove("hidden");
+      $("navBtn").disabled = false;
+      $("routeStatus").textContent = "Instant estimate ready · checking live route in background";
+      $("routeNote").textContent = "Straight-line estimate; live hospital and road data may update this route.";
+      $("mapStatus").textContent = "INSTANT ROUTE READY";
+      $("stepNumber").textContent = "02";
+    }
+
+    async function refreshLiveRoute(from, requestId) {
+      try {
+        const nearby = await findNearestHospital(from.lat, from.lng);
+        if (requestId !== routeRequestId || !incident ||
+            incident.lat !== from.lat || incident.lng !== from.lng) return;
+        if (!nearby) {
+          $("routeStatus").textContent = "Instant estimate shown · no nearby facility found";
+          return;
+        }
+
+        const currentHospital = nearby;
+        hospital = currentHospital;
+        if (hospitalMarker) hospitalMarker.remove();
+        hospitalMarker = L.marker([nearby.lat, nearby.lng], { icon: icons.hospital })
+          .addTo(map)
+          .bindPopup("<b>" + escapeHTML(nearby.name) + "</b><br>" + formatCoordinates(nearby.lat, nearby.lng));
+
+        $("hospitalName").textContent = nearby.name;
+        $("hospitalCoord").textContent = formatCoordinates(nearby.lat, nearby.lng);
+        $("routeStatus").textContent = "Hospital found · updating road route…";
+
+        try {
+          const road = await fetchRoadRoute(from, nearby);
+          if (requestId !== routeRequestId || !incident ||
+              incident.lat !== from.lat || incident.lng !== from.lng || hospital !== currentHospital) return;
+
+          const points = road.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+          drawRoute(points, "#ff4d4d", 5);
+          routeData = { points, duration: road.duration, estimated: false };
+          setRouteStats(road.distance, road.duration, false);
+          $("routeStatus").textContent = "Live road route ready";
+          $("routeNote").textContent = "Road distance and ETA supplied by OSRM. No live dispatch.";
+          $("mapStatus").textContent = "LIVE ROAD ROUTE";
+        } catch (error) {
+          if (requestId !== routeRequestId) return;
+          $("routeStatus").textContent = "Hospital found · keeping instant route";
+          $("routeNote").textContent = "Road routing unavailable; the straight-line estimate remains visible.";
+        }
+      } catch (error) {
+        if (requestId !== routeRequestId) return;
+        $("routeStatus").textContent = "Keeping instant route · live lookup unavailable";
+        $("routeNote").textContent = "Live hospital lookup unavailable; the instant estimate remains visible.";
+      }
+    }
+
+    function confirmIncident() {
+      if (!incident) {
+        const parsed = parseCoordinates($("coords").value);
+        if (parsed) setIncident(parsed[0], parsed[1], "Entered GPS location");
+      }
+      if (!incident) {
+        showToast("Pehle map par location select karein ya valid coordinates enter karein.", true);
+        return;
+      }
+
+      clearRouteLayers();
+      const requestId = routeRequestId;
+      const from = { lat: incident.lat, lng: incident.lng };
+      const fallback = {
+        lat: from.lat + (from.lat > 25 ? 0.035 : 0.018),
+        lng: from.lng + (from.lng > 75 ? -0.035 : 0.025),
+        name: "Nearby response estimate"
+      };
+
+      showInstantRoute(from, fallback);
+      refreshLiveRoute(from, requestId);
+    }
+
+    function clearRouteForNewLocation() {
+      clearRouteLayers();
+      $("routeCard").classList.add("hidden");
+      $("mapStatus").textContent = incident ? "INCIDENT PIN SET" : "READY";
+      $("bannerStatus").textContent = incident ? "LOCATION SELECTED" : "LOCATION REQUIRED";
+      $("screenTitle").textContent = "Select Your Location First";
+      $("screenSubtitle").textContent = "Map par click karein ya coordinates paste karein — red pin turant drop hoga.";
+      $("stepNumber").textContent = "01";
+      $("coords").focus();
+    }
+
+    function pointAlongRoute(points, progress) {
+      if (points.length < 2) return points[0];
+      const lengths = [];
+      let total = 0;
+      for (let i = 1; i < points.length; i++) {
+        const length = map.distance(points[i - 1], points[i]);
+        lengths.push(length);
+        total += length;
+      }
+      let target = total * progress;
+      for (let i = 0; i < lengths.length; i++) {
+        if (target <= lengths[i]) {
+          const ratio = lengths[i] ? target / lengths[i] : 0;
+          return [
+            points[i][0] + (points[i + 1][0] - points[i][0]) * ratio,
+            points[i][1] + (points[i + 1][1] - points[i][1]) * ratio
+          ];
+        }
+        target -= lengths[i];
+      }
+      return points[points.length - 1];
+    }
+
+    function startNavigation() {
+      if (!routeData || !hospital || !incident) return;
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      if (ambulanceMarker) ambulanceMarker.remove();
+      ambulanceMarker = L.marker(routeData.points[0], { icon: icons.ambulance, zIndexOffset: 1000 }).addTo(map);
+
+      const duration = Math.max(5000, Math.min(30000, routeData.duration * 1000));
+      const started = performance.now();
+      $("routeStatus").textContent = "Ambulance en route · demo animation";
+      $("routeNote").textContent = "Demonstration only — no live dispatch is sent.";
+
+      function animate(now) {
+        const progress = Math.min((now - started) / duration, 1);
+        ambulanceMarker.setLatLng(pointAlongRoute(routeData.points, progress));
+        if (progress < 1) {
+          animationFrame = requestAnimationFrame(animate);
+        } else {
+          animationFrame = 0;
+          $("routeStatus").textContent = "Demo route complete";
+        }
+      }
+      animationFrame = requestAnimationFrame(animate);
+    }
+
+    $("loginForm").addEventListener("submit", (event) => {
+      event.preventDefault();
       if ($("passwordInput").value.trim().toUpperCase() === "ARGUS2026") {
         $("loginScreen").hidden = true;
         $("loginScreen").classList.add("hidden");
@@ -932,7 +680,6 @@
         $("mainApp").classList.remove("hidden");
         $("errorMsg").textContent = "Access Granted";
         $("errorMsg").style.color = "#55d6a0";
-
         initMap();
         setTimeout(() => map.invalidateSize(), 120);
         $("accessMessage").textContent = "Access Granted";
@@ -945,13 +692,13 @@
 
     $("coords").addEventListener("input", () => {
       const parsed = parseCoordinates($("coords").value);
-      if (parsed) setIncident(parsed[0], parsed[1], "Entered GPS location");
+      if (parsed) setIncident(parsed[0], parsed[1], "Entered GPS location", { syncInput: false });
     });
 
     $("coords").addEventListener("paste", () => {
       setTimeout(() => {
         const parsed = parseCoordinates($("coords").value);
-        if (parsed) setIncident(parsed[0], parsed[1], "Pasted GPS location");
+        if (parsed) setIncident(parsed[0], parsed[1], "Pasted GPS location", { syncInput: false });
       }, 0);
     });
 
@@ -960,7 +707,7 @@
         const text = await navigator.clipboard.readText();
         $("coords").value = text;
         const parsed = parseCoordinates(text);
-        if (parsed) setIncident(parsed[0], parsed[1], "Pasted GPS location");
+        if (parsed) setIncident(parsed[0], parsed[1], "Pasted GPS location", { syncInput: false });
         else showToast("Clipboard mein valid coordinates nahi mile.", true);
       } catch {
         $("coords").focus();
@@ -979,222 +726,40 @@
         showToast("Is browser mein GPS available nahi hai.", true);
         return;
       }
-
       $("gpsBtn").textContent = "◎ GPS location mil rahi hai…";
       navigator.geolocation.getCurrentPosition(
         (position) => {
           $("gpsBtn").textContent = "◎  Use My GPS Location";
-          setIncident(
-            position.coords.latitude,
-            position.coords.longitude,
-            "My GPS location"
-          );
+          setIncident(position.coords.latitude, position.coords.longitude, "My GPS location");
         },
         (error) => {
           $("gpsBtn").textContent = "◎  Use My GPS Location";
-          showToast(
-            error.code === 1
-              ? "GPS permission allow karke dobara try karein."
-              : "GPS location nahi mili — settings check karein.",
-            true
-          );
-        },
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 }
+          showToast(error.code === 1
+            ? "GPS permission allow karke dobara try karein."
+            : "GPS location nahi mili — settings check karein.", true);
+        }
       );
     });
 
-    $("confirmBtn").addEventListener("click", async () => {
-      if (!incident) return;
-
-      clearRouteLayers();
-      $("locationCard").classList.add("hidden");
-      $("routeCard").classList.remove("hidden");
-      $("screenTitle").textContent = "Nearest Response Route";
-      $("screenSubtitle").textContent = "Nearest help se accident point tak ka route ready karein.";
-      $("stepNumber").textContent = "02";
-      $("hospitalName").textContent = "Finding nearest hospital…";
-      $("hospitalCoord").textContent = "Nearby medical facilities search ho rahe hain";
-      $("distance").textContent = "…";
-      $("eta").textContent = "…";
-      $("routeStatus").textContent = "Searching nearby help…";
-      $("routeNote").textContent = "Nearby hospital aur driving route load ho raha hai.";
-      $("navBtn").disabled = true;
-      $("navBtn").textContent = "▶  START NAVIGATION";
-      $("mapStatus").textContent = "SEARCHING HELP";
-      $("bannerStatus").textContent = "ROUTE PREPARING";
-
-      try {
-        hospital = await findNearestHospital(incident.lat, incident.lng);
-        hospitalMarker = L.marker([hospital.lat, hospital.lng], { icon: icons.hospital })
-          .addTo(map)
-          .bindPopup(
-            "<b>✚ " + escapeHTML(hospital.name) + "</b><br>" +
-            formatCoordinates(hospital.lat, hospital.lng)
-          );
-
-        $("hospitalName").textContent = hospital.name;
-        $("hospitalCoord").textContent =
-          formatCoordinates(hospital.lat, hospital.lng) + " · " + hospital.type;
-        $("routeStatus").textContent = "Building road route…";
-        $("mapStatus").textContent = "ROUTE LOADING";
-
-        try {
-          routeData = await fetchRoadRoute(hospital, incident);
-          const points = routeData.geometry.coordinates.map((point) => [point[1], point[0]]);
-          routeLine = L.polyline(points, {
-            color: "#ff4d4d",
-            weight: 5,
-            opacity: .92,
-            lineCap: "round",
-            lineJoin: "round"
-          }).addTo(map);
-
-          $("distance").textContent = (routeData.distance / 1000).toFixed(1) + " km";
-          $("eta").textContent = Math.max(1, Math.ceil(routeData.duration / 60)) + " min";
-          $("routeNote").textContent = "Road route ready · ETA estimated hai, live traffic feed nahi.";
-        } catch (error) {
-          console.warn("Road routing unavailable:", error);
-          const directDistance = map.distance(
-            [hospital.lat, hospital.lng],
-            [incident.lat, incident.lng]
-          );
-
-          routeData = {
-            geometry: {
-              coordinates: [
-                [hospital.lng, hospital.lat],
-                [incident.lng, incident.lat]
-              ]
-            },
-            distance: directDistance * 1.35,
-            duration: Math.max(120, (directDistance * 1.35 / 35) * 3.6),
-            approximate: true
-          };
-
-          routeLine = L.polyline(
-            [[hospital.lat, hospital.lng], [incident.lat, incident.lng]],
-            { color: "#ff4d4d", weight: 4, dashArray: "8 7", opacity: .85 }
-          ).addTo(map);
-
-          $("distance").textContent = (routeData.distance / 1000).toFixed(1) + " km*";
-          $("eta").textContent = Math.max(1, Math.ceil(routeData.duration / 60)) + " min*";
-          $("routeNote").textContent = "Road routing unavailable — approximate direct route dikhaya gaya hai.";
-        }
-
-        map.fitBounds(routeLine.getBounds(), { padding: [48, 48], maxZoom: 14 });
-        $("routeStatus").textContent = hospital.type.includes("demo")
-          ? "Demo response unit · Ready"
-          : "Nearest mapped medical place · Ready";
-        $("navBtn").disabled = false;
-        $("mapStatus").textContent = "ROUTE READY";
-        $("bannerStatus").textContent = "UNIT READY";
-      } catch (error) {
-        console.error(error);
-        $("routeStatus").textContent = "Help lookup failed";
-        $("hospitalName").textContent = "Nearby help unavailable";
-        $("hospitalCoord").textContent = "Internet connection check karein";
-        $("routeNote").textContent = "Service connect nahi hui. Back karke dobara confirm karein.";
-        $("mapStatus").textContent = "SERVICE ERROR";
-        showToast("Nearby help load nahi hua. Dobara try karein.", true);
-      }
-    });
-
-    $("navBtn").addEventListener("click", () => {
-      if (!routeData || !hospital || !incident) return;
-
-      if (animationFrame) cancelAnimationFrame(animationFrame);
-      if (ambulanceMarker) ambulanceMarker.remove();
-
-      const points = routeData.geometry.coordinates.map((point) => [point[1], point[0]]);
-      ambulanceMarker = L.marker(points[0], {
-        icon: icons.ambulance,
-        zIndexOffset: 1000
-      }).addTo(map).bindPopup("🚑 ARGUS unit responding");
-
-      $("navBtn").disabled = true;
-      $("navBtn").textContent = "🚑  UNIT RESPONDING";
-      $("routeStatus").textContent = "Ambulance en route · Live demo";
-      $("bannerStatus").textContent = "UNIT EN ROUTE";
-
-      const totalSeconds = Math.max(1, Math.ceil(routeData.duration / 60));
-      const animationDuration = 15000;
-      const started = performance.now();
-
-      function animate(now) {
-        const progress = Math.min((now - started) / animationDuration, 1);
-        const pointPosition = progress * (points.length - 1);
-        const index = Math.floor(pointPosition);
-        const fraction = pointPosition - index;
-        const current = points[index] || points[points.length - 1];
-        const next = points[Math.min(index + 1, points.length - 1)];
-
-        ambulanceMarker.setLatLng([
-          current[0] + (next[0] - current[0]) * fraction,
-          current[1] + (next[1] - current[1]) * fraction
-        ]);
-
-        const remaining = Math.max(0, Math.ceil(totalSeconds * (1 - progress)));
-        $("eta").textContent = remaining + " min";
-
-        if (progress < 1) {
-          animationFrame = requestAnimationFrame(animate);
-        } else {
-          $("navBtn").textContent = "✓  ARRIVED AT INCIDENT";
-          $("routeStatus").textContent = "Unit arrived · Demo complete";
-          $("bannerStatus").textContent = "UNIT ARRIVED";
-          $("eta").textContent = "0 min";
-          $("routeNote").textContent =
-            "Demo animation complete. Real-world dispatch / traffic data connected nahi hai.";
-          showToast("ARGUS unit accident location par pahunch gayi.");
-        }
-      }
-
-      animationFrame = requestAnimationFrame(animate);
-    });
-
-    $("backBtn").addEventListener("click", () => {
-      clearRouteLayers();
-      $("routeCard").classList.add("hidden");
-      $("locationCard").classList.remove("hidden");
-      $("screenTitle").textContent = "Select Your Location First";
-      $("screenSubtitle").textContent =
-        "Map par click karein ya coordinates paste karein — red pin turant drop hoga.";
-      $("stepNumber").textContent = "01";
-      $("bannerStatus").textContent = incident ? "LOCATION SELECTED" : "LOCATION REQUIRED";
-      $("mapStatus").textContent = incident ? "INCIDENT PIN SET" : "READY";
-      setTimeout(() => map.invalidateSize(), 100);
-    });
+    $("confirmBtn").addEventListener("click", confirmIncident);
+    $("changeLocationBtn").addEventListener("click", clearRouteForNewLocation);
+    $("backBtn").addEventListener("click", clearRouteForNewLocation);
+    $("navBtn").addEventListener("click", startNavigation);
 
     $("shareBtn").addEventListener("click", () => {
-      if (!incident) {
-        showToast("Pehle accident location select karein.", true);
-        return;
-      }
-
-      const mapsLink =
-        "https://www.google.com/maps?q=" + incident.lat + "," + incident.lng;
-      const message =
-        "ARGUS NH-48 accident location: " + incident.name +
-        "\nCoordinates: " + formatCoordinates(incident.lat, incident.lng) +
-        "\nGoogle Maps: " + mapsLink;
-      const whatsappURL =
-        "https://wa.me/917260056998?text=" + encodeURIComponent(message);
-
-      window.open(whatsappURL, "_blank", "noopener,noreferrer");
+      const message = incident
+        ? `ARGUS NH-48 accident response: ${formatCoordinates(incident.lat, incident.lng)}`
+        : "ARGUS NH-48 accident response: location not selected yet.";
+      window.open("https://wa.me/?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
     });
 
     function updateClock() {
-      $("clock").textContent =
-        new Intl.DateTimeFormat("en-IN", {
-          timeZone: "Asia/Kolkata",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false
-        }).format(new Date()) + " IST";
+      $("clock").textContent = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false
+      }).format(new Date()) + " IST";
     }
-
     updateClock();
-    setInterval(updateClock, 1000);
+    setInterval(updateClock, 30000);
   </script>
 </body>
 </html>
