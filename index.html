@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1014" />
+  <meta name="description" content="ARGUS NH-48 emergency GPS route finder — locate an incident, find nearby medical help and navigate fast." />
+  <title>ARGUS | NH-48 GPS Route Finder</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link rel="preconnect" href="https://tile.openstreetmap.org" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root{color-scheme:dark;--bg:#0b1014;--panel:#11191e;--panel2:#172127;--line:#26343b;--muted:#91a1a8;--text:#edf3f4;--red:#ff4d4d;--red2:#ff7770;--blue:#48a9ff;--green:#55d6a0;--amber:#f4bd58}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.shell{max-width:1600px;margin:auto;padding:20px 24px 28px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#ff5c55,#bd2029);box-shadow:0 6px 24px #ff393929;color:white;font-size:21px}.brand h1{font-size:17px;letter-spacing:.11em;margin:0;font-weight:850}.brand p{margin:1px 0 0;color:var(--muted);font-size:11px;letter-spacing:.13em;text-transform:uppercase}.top-right{display:flex;align-items:center;gap:13px}.live-pill,.status{display:inline-flex;align-items:center;gap:7px;border:1px solid #26473b;background:#12271f;color:#9ce6bf;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}.pulse{width:7px;height:7px;border-radius:50%;background:#56d69b;box-shadow:0 0 0 4px #56d69b22}.clock{color:#a7b5ba;font-variant-numeric:tabular-nums;font-size:12px}.intro{margin:0 0 16px}.intro h2{margin:0;font-size:clamp(20px,3vw,27px);letter-spacing:-.03em}.intro p{margin:4px 0 0;color:var(--muted);font-size:13px}.dashboard{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 15px;min-height:76px}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.09em;text-transform:uppercase}.stat-icon{color:#758a91;font-size:15px}.stat-value{margin-top:5px;font-weight:800;font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums}.stat-value.red{color:var(--red2)}.stat-value.green{color:var(--green)}.layout{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:14px;align-items:stretch}.sidebar{display:flex;flex-direction:column;gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}.card-title{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:13px;font-weight:800;letter-spacing:.04em}.title-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#351a1c;color:var(--red);font-size:14px}.field-label{display:block;color:#bbc7ca;font-size:12px;font-weight:650;margin-bottom:7px}.input-row{display:flex;gap:7px}.coord-input{width:100%;min-width:0;color:var(--text);background:#0b1115;border:1px solid #304047;border-radius:8px;padding:11px 12px;font-size:13px}.coord-input::placeholder{color:#63747b}.primary,.secondary,.demo-btn{border:0;border-radius:8px;font-weight:750;transition:transform .15s,filter .15s}.primary:hover,.secondary:hover,.demo-btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.primary{background:var(--red);color:white;padding:10px 14px;white-space:nowrap;box-shadow:0 5px 16px #ff4d4d24}.secondary{width:100%;margin-top:9px;padding:9px;background:#19262c;border:1px solid #304047;color:#d9e3e5}.hint{margin:7px 0 0;color:#82939a;font-size:11px}.divider{height:1px;background:var(--line);margin:14px 0}.demo-label{color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}.demo-list{display:grid;gap:7px}.demo-btn{width:100%;background:#191f23;border:1px solid #30383c;color:#dbe2e4;text-align:left;padding:9px 10px;font-size:11px;display:flex;justify-content:space-between;align-items:center}.demo-btn span:last-child{color:#86969d;font-weight:550}.incident-card{border-left:3px solid var(--red)}.incident-row{display:flex;align-items:flex-start;gap:11px}.pin-dot{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px #ff4d4d20;margin:5px 1px 0}.incident-info{min-width:0}.incident-name{font-weight:750;font-size:13px;overflow-wrap:anywhere}.incident-coord{color:var(--muted);font-size:11px;margin-top:3px}.route-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.route-stat{padding:9px;background:#0d1418;border:1px solid #253238;border-radius:8px}.route-stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}.route-stat strong{font-size:17px;display:block;margin-top:1px}.route-stat strong.blue{color:var(--blue)}.route-stat strong.amber{color:var(--amber)}.start-btn{width:100%;padding:12px;background:linear-gradient(100deg,#e83c42,#ff5952);color:white;font-weight:850;letter-spacing:.06em;text-transform:uppercase;border:0;border-radius:8px;box-shadow:0 6px 20px #f0444429}.start-btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}.route-note{font-size:11px;color:var(--muted);margin:8px 0 0}.map-panel{position:relative;min-height:550px;height:calc(100vh - 278px);max-height:820px;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:#121b20}.map-header{position:absolute;z-index:500;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;gap:8px}.map-chip{background:#10181ddd;border:1px solid #34434ae0;color:#e3ebed;padding:7px 10px;border-radius:7px;font-size:10px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(8px)}.map-chip span{color:var(--green)}#map{height:100%;width:100%;background:#172127}.leaflet-container{font-family:inherit}.leaflet-control-attribution{font-size:9px!important}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#172127;color:#eef3f4}.leaflet-popup-content{font-size:12px}.custom-pin{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 3px 12px #0008}.custom-pin span{transform:rotate(45deg);font-size:15px}.custom-pin.accident{background:var(--red)}.custom-pin.help{background:#1688e5}.custom-pin.ambulance{width:38px;height:38px;background:#18a874;animation:beacon 1.2s ease-in-out infinite}.map-legend{position:absolute;z-index:500;bottom:14px;left:14px;display:flex;gap:12px;flex-wrap:wrap;background:#10181de8;border:1px solid #34434a;padding:8px 10px;border-radius:8px;color:#d2dcde;font-size:10px;backdrop-filter:blur(8px)}.legend-item{display:flex;align-items:center;gap:6px}.legend-dot{width:8px;height:8px;border-radius:50%}.legend-dot.red{background:var(--red)}.legend-dot.blue{background:var(--blue)}.legend-line{width:15px;height:3px;background:#55b6ff;border-radius:3px}.toast{position:fixed;z-index:1500;bottom:20px;left:50%;transform:translate(-50%,20px);padding:11px 15px;border-radius:9px;background:#1a252b;border:1px solid #3b4b52;color:#eff4f5;box-shadow:0 8px 30px #0007;font-size:12px;opacity:0;pointer-events:none;transition:.22s}.toast.show{opacity:1;transform:translate(-50%,0)}.toast.error{border-color:#9b3939}.footer{display:flex;justify-content:space-between;gap:12px;color:#64757c;font-size:10px;margin-top:12px}.loading{opacity:.7;pointer-events:none}@keyframes beacon{50%{box-shadow:0 0 0 9px #18a87425,0 3px 12px #0008}}@media(max-width:850px){.shell{padding:16px}.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr;align-items:start}.map-panel{grid-row:1;min-height:54vh;height:58vh;max-height:680px}.sidebar .incident-card{grid-column:span 2}.dashboard{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.shell{padding:12px}.topbar{align-items:flex-start}.brand h1{font-size:15px}.brand-mark{width:38px;height:38px}.clock{display:none}.intro p{font-size:12px}.dashboard{gap:7px}.stat{padding:10px 11px;min-height:68px}.stat-value{font-size:18px}.layout{gap:10px}.map-panel{min-height:48vh;height:52vh}.sidebar{display:flex}.sidebar .incident-card{grid-column:auto}.card{padding:14px}.footer{flex-direction:column;gap:3px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">✚</div><div><h1>ARGUS <span style="color:var(--red)">/</span> NH-48</h1><p>Emergency response network</p></div></div>
+      <div class="top-right"><span class="live-pill"><i class="pulse"></i> Control room live</span><span class="clock" id="clock">--:--:-- IST</span></div>
+    </header>
+    <section class="intro"><h2>GPS Route Finder</h2><p>Incident location daalo — nearest medical help aur fastest route turant dekho.</p></section>
+    <section class="dashboard" aria-label="Master Dashboard">
+      <div class="stat"><div class="stat-top">Active incidents <span class="stat-icon">◉</span></div><div class="stat-value red" id="stat-incidents">01</div></div>
+      <div class="stat"><div class="stat-top">Units available <span class="stat-icon">✚</span></div><div class="stat-value green">08</div></div>
+      <div class="stat"><div class="stat-top">Avg. response <span class="stat-icon">◷</span></div><div class="stat-value">08 <small style="font-size:12px;color:var(--muted)">min</small></div></div>
+      <div class="stat"><div class="stat-top">Network status <span class="stat-icon">⌁</span></div><div class="stat-value green" style="font-size:16px;margin-top:8px">All systems go</div></div>
+    </section>
+    <section class="layout">
+      <aside class="sidebar">
+        <section class="card">
+          <h3 class="card-title"><span class="title-icon">⌖</span>Incident location</h3>
+          <label class="field-label" for="coords">GPS coordinates</label>
+          <form id="coord-form"><div class="input-row"><input id="coords" class="coord-input" type="text" inputmode="decimal" placeholder="18.6298, 73.8135" autocomplete="off" aria-describedby="coord-hint" /><button class="primary" type="submit">Locate</button></div></form>
+          <p class="hint" id="coord-hint">Latitude, longitude — jaise 18.6298, 73.8135</p>
+          <button id="location-btn" class="secondary" type="button">◎ &nbsp; Use My Location</button>
+          <div class="divider"></div><div class="demo-label">Quick demo incidents</div>
+          <div class="demo-list"><button class="demo-btn" data-name="Talegaon toll plaza" data-lat="18.7245" data-lng="73.6750"><span>🔴 Talegaon toll plaza</span><span>NH-48</span></button><button class="demo-btn" data-name="Dehu Road junction" data-lat="18.6813" data-lng="73.7393"><span>🔴 Dehu Road junction</span><span>NH-48</span></button><button class="demo-btn" data-name="Wakad bridge" data-lat="18.5996" data-lng="73.7640"><span>🔴 Wakad bridge</span><span>NH-48</span></button></div>
+        </section>
+        <section class="card incident-card">
+          <h3 class="card-title" style="margin-bottom:10px"><span class="title-icon">!</span>Response details</h3>
+          <div class="incident-row"><i class="pin-dot"></i><div class="incident-info"><div class="incident-name" id="incident-name">Waiting for incident location</div><div class="incident-coord" id="incident-coord">Enter coordinates or choose a demo incident</div></div></div>
+          <div class="divider"></div>
+          <div class="incident-row"><span style="color:var(--blue);font-size:17px">✚</span><div class="incident-info"><div class="incident-name" id="help-name">Nearest help ke liye location set karein</div><div class="incident-coord" id="help-coord">Nearby hospital / ambulance search hoga</div></div></div>
+          <div class="route-stats"><div class="route-stat"><small>Route distance</small><strong class="blue" id="distance">— km</strong></div><div class="route-stat"><small>Estimated arrival</small><strong class="amber" id="eta">— min</strong></div></div>
+          <button class="start-btn" id="start-btn" type="button" disabled>▶ &nbsp; Start navigation</button><p class="route-note" id="route-note">Location set karne ke baad route yahan dikhega.</p>
+        </section>
+      </aside>
+      <section class="map-panel" aria-label="Interactive route map">
+        <div class="map-header"><div class="map-chip">NH-48 · <span id="map-status">Awaiting location</span></div><div class="map-chip">OpenStreetMap</div></div>
+        <div id="map" role="application" aria-label="Map showing incident and nearest help"></div>
+        <div class="map-legend"><span class="legend-item"><i class="legend-dot red"></i>Incident</span><span class="legend-item"><i class="legend-dot blue"></i>Nearest help</span><span class="legend-item"><i class="legend-line"></i>Response route</span></div>
+      </section>
+    </section>
+    <footer class="footer"><span>ARGUS Emergency Response · NH-48 Corridor</span><span>Map © OpenStreetMap contributors · Routing by OSRM</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const map = L.map('map', { zoomControl: false }).setView([18.6298, 73.8135], 11);
+      L.control.zoom({ position: 'bottomright' }).addTo(map);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+      const icons = {
+        accident: L.divIcon({ className: '', html: '<div class="custom-pin accident"><span>!</span></div>', iconSize: [36, 42], iconAnchor: [18, 40], popupAnchor: [0, -38] }),
+        help: L.divIcon({ className: '', html: '<div class="custom-pin help"><span>✚</span></div>', iconSize: [36, 42], iconAnchor: [18, 40], popupAnchor: [0, -38] }),
+        ambulance: L.divIcon({ className: '', html: '<div class="custom-pin ambulance"><span>🚑</span></div>', iconSize: [40, 44], iconAnchor: [20, 40] })
+      };
+      let incidentMarker, helpMarker, routeLine, ambulanceMarker, currentRoute = null, toastTimer;
+      function toast(message, error = false) { const el = $('toast'); el.textContent = message; el.className = 'toast show' + (error ? ' error' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.className = 'toast', 3600); }
+      function formatCoord(n) { return Number(n).toFixed(5); }
+      function cleanName(value) { return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+      function resetRoute() { if (helpMarker) map.removeLayer(helpMarker); if (routeLine) map.removeLayer(routeLine); if (ambulanceMarker) map.removeLayer(ambulanceMarker); helpMarker = routeLine = ambulanceMarker = null; currentRoute = null; $('distance').textContent = '— km'; $('eta').textContent = '— min'; $('start-btn').disabled = true; }
+      async function jsonFetch(url, options = {}) { const response = await fetch(url, { ...options, headers: { 'Accept': 'application/json', ...(options.headers || {}) } }); if (!response.ok) throw new Error('Service response ' + response.status); return response.json(); }
+      async function chooseHelp(lat, lng) {
+        // Search nearby hospitals/clinics first; use a nearby NH-48 response base if the public map has no result.
+        try {
+          const query = `[out:json][timeout:12];(node[amenity~"hospital|clinic|doctors"](around:12000,${lat},${lng});way[amenity~"hospital|clinic|doctors"](around:12000,${lat},${lng}););out center tags 8;`;
+          const data = await jsonFetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query));
+          const places = (data.elements || []).map(p => ({ lat: p.lat ?? p.center?.lat, lng: p.lon ?? p.center?.lon, name: p.tags?.name || (p.tags?.amenity === 'hospital' ? 'Nearby hospital' : 'Nearby medical centre'), type: p.tags?.amenity || 'medical centre' })).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+          if (places.length) { places.sort((a,b) => map.distance([lat,lng],[a.lat,a.lng]) - map.distance([lat,lng],[b.lat,b.lng])); return places[0]; }
+        } catch (e) { console.warn('Nearby places unavailable; using response base.', e); }
+        const fallback = [18.6298,73.8135];
+        const bearing = lng > 73.78 ? -1 : 1;
+        return { lat: lat + 0.012, lng: lng + bearing * 0.016, name: 'ARGUS NH-48 response base', type: 'response base' };
+      }
+      async function fetchRoute(a, b) {
+        const url = `https://router.project-osrm.org/route/v1/driving/${b.lng},${b.lat};${a.lng},${a.lat}?overview=full&geometries=geojson&steps=false`;
+        const data = await jsonFetch(url);
+        if (data.code !== 'Ok' || !data.routes?.length) throw new Error('No drivable route returned');
+        return data.routes[0];
+      }
+      async function setIncident(lat, lng, name = 'GPS incident') {
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) { toast('Coordinates valid nahi hain. Latitude, longitude check karein.', true); return; }
+        resetRoute();
+        $('start-btn').textContent = '▶  Start navigation'; $('incident-name').textContent = name; $('incident-coord').textContent = `${formatCoord(lat)}, ${formatCoord(lng)}`;
+        $('help-name').textContent = 'Nearby help search ho raha hai…'; $('help-coord').textContent = 'Thoda wait karein'; $('route-note').textContent = 'Nearest medical help aur road route load ho raha hai…'; $('map-status').textContent = 'Locating help…'; $('stat-incidents').textContent = '01';
+        if (incidentMarker) map.removeLayer(incidentMarker);
+        incidentMarker = L.marker([lat,lng], { icon: icons.accident }).addTo(map).bindPopup(`<b>🔴 Incident</b><br>${cleanName(name)}<br>${formatCoord(lat)}, ${formatCoord(lng)}`).openPopup();
+        map.setView([lat,lng], 13); $('coords').value = `${formatCoord(lat)}, ${formatCoord(lng)}`;
+        try {
+          const help = await chooseHelp(lat,lng);
+          helpMarker = L.marker([help.lat,help.lng], {icon:icons.help}).addTo(map).bindPopup(`<b>✚ ${cleanName(help.name)}</b><br>Nearest medical help`);
+          $('help-name').textContent = help.name; $('help-coord').textContent = `${formatCoord(help.lat)}, ${formatCoord(help.lng)} · ${help.type}`; $('map-status').textContent = 'Building route…';
+          try {
+            const route = await fetchRoute({lat,lng}, help);
+            currentRoute = { route, help, incident: {lat,lng} };
+            const coords = route.geometry.coordinates.map(c => [c[1],c[0]]);
+            routeLine = L.polyline(coords, {color:'#46aaff',weight:5,opacity:.88,lineCap:'round',lineJoin:'round'}).addTo(map);
+            map.fitBounds(routeLine.getBounds(), {padding:[45,45], maxZoom:15});
+            $('distance').textContent = `${(route.distance / 1000).toFixed(1)} km`; $('eta').textContent = `${Math.max(1,Math.round(route.duration / 60))} min`;
+            $('route-note').textContent = 'Road route ready · ETA traffic ke hisaab se badal sakta hai.'; $('start-btn').disabled = false; $('map-status').textContent = 'Route ready';
+          } catch (e) {
+            console.warn('Routing unavailable.', e);
+            const direct = map.distance([help.lat,help.lng],[lat,lng]);
+            routeLine = L.polyline([[help.lat,help.lng],[lat,lng]], {color:'#f4bd58',weight:4,dashArray:'8 8',opacity:.8}).addTo(map);
+            map.fitBounds(routeLine.getBounds(), {padding:[45,45]});
+            $('distance').textContent = `${(direct / 1000 * 1.35).toFixed(1)} km`; $('eta').textContent = `${Math.max(2,Math.round(direct / 1000 * 1.35 / 35 * 60))} min`;
+            $('route-note').textContent = 'Road routing unavailable — approximate route dikhaya gaya hai.'; $('start-btn').disabled = false; $('map-status').textContent = 'Approx. route';
+          }
+        } catch (e) { $('help-name').textContent = 'Nearby help unavailable'; $('help-coord').textContent = 'Internet connection check karein'; $('route-note').textContent = 'Medical help service se connect nahi ho paya. Dobara try karein.'; $('map-status').textContent = 'Service unavailable'; toast('Nearby help load nahi hua. Connection check karke dobara try karein.', true); }
+      }
+      $('coord-form').addEventListener('submit', event => { event.preventDefault(); const parts = $('coords').value.trim().split(/[\s,]+/).map(Number); if (parts.length !== 2 || parts.some(n => !Number.isFinite(n))) return toast('Coordinates is format mein daalein: 18.6298, 73.8135', true); setIncident(parts[0],parts[1]); });
+      document.querySelectorAll('.demo-btn').forEach(button => button.addEventListener('click', () => setIncident(Number(button.dataset.lat), Number(button.dataset.lng), button.dataset.name)));
+      $('location-btn').addEventListener('click', () => { if (!navigator.geolocation) return toast('Aapke browser mein location support nahi hai.', true); $('location-btn').textContent = '◎  Location mil rahi hai…'; navigator.geolocation.getCurrentPosition(pos => { $('location-btn').textContent = '◎  Use My Location'; setIncident(pos.coords.latitude, pos.coords.longitude, 'Current location incident'); }, err => { $('location-btn').textContent = '◎  Use My Location'; toast(err.code === 1 ? 'Location permission allow karein, phir dobara try karein.' : 'Location nahi mili. GPS / connection check karein.', true); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 }); });
+      $('start-btn').addEventListener('click', () => {
+        if (!currentRoute || !routeLine) return;
+        if (ambulanceMarker) map.removeLayer(ambulanceMarker);
+        const points = currentRoute.route?.geometry?.coordinates?.map(c => [c[1],c[0]]) || [[currentRoute.help.lat,currentRoute.help.lng],[currentRoute.incident.lat,currentRoute.incident.lng]];
+        ambulanceMarker = L.marker(points[0], {icon:icons.ambulance, zIndexOffset:1000}).addTo(map).bindPopup('🚑 ARGUS ambulance — responding');
+        $('start-btn').disabled = true; $('start-btn').textContent = '🚑  Unit responding…'; $('route-note').textContent = 'Ambulance dispatch ho gayi — route par live movement.';
+        const duration = Math.min(14000, Math.max(4500, points.length * 38)); const start = performance.now();
+        function animate(now) { const progress = Math.min((now - start) / duration, 1); const indexFloat = progress * (points.length - 1); const index = Math.floor(indexFloat); const mix = indexFloat - index; const p = points[index] || points[points.length-1], q = points[Math.min(index+1,points.length-1)]; ambulanceMarker.setLatLng([p[0] + (q[0]-p[0])*mix, p[1] + (q[1]-p[1])*mix]); if (progress < 1) requestAnimationFrame(animate); else { $('start-btn').textContent = '✓  Unit arrived'; $('route-note').textContent = 'Ambulance destination par pahunch gayi. Stay safe.'; toast('Unit arrived at incident location.'); } }
+        requestAnimationFrame(animate);
+      });
+      function tick() { $('clock').textContent = new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date()) + ' IST'; }
+      tick(); setInterval(tick,1000);
+      setTimeout(() => { map.invalidateSize(); setIncident(18.6298,73.8135,'Demo incident · Pune'); }, 250);
+    })();
+  </script>
+</body>
+</html>
